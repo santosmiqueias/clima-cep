@@ -18,11 +18,9 @@
         <button type="submit">Buscar</button>
       </div>
     </form>
-
     {% if erro %}
     <p class="erro" role="alert"> {{ erro }} </p>
     {% endif %}
-    
     {% if endereco %}
       <section class="resultado">
         <h2>{{ endereco.cidade }} – {{ endereco.estado }}</h2>
@@ -33,6 +31,30 @@
         </p>
       </section>
     {% endif %}
+        {% if dias %}
+      <section>
+        <h3>Próximos {{ dias|length }} dias</h3>
+        <ul class="dias">
+          {% for dia in dias %}
+            <li class="dia">
+              <span class="dia-nome">{{ dia.dia }}</span>
+              <span class="dia-tempo">
+                <span aria-hidden="true">{{ dia.emoji }}</span> {{ dia.descricao }}
+              </span>
+              <span class="dia-temp"><strong>{{ dia.maxima }}°</strong> {{ dia.minima }}°</span>
+              <span class="dia-chuva">
+                {% if dia.chuva is not none %}💧 {{ dia.chuva }}%{% endif %}
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    <footer>
+      Dados: <a href="https://brasilapi.com.br">BrasilAPI</a> e
+      <a href="https://open-meteo.com">Open-Meteo</a>
+    </footer>
   </main>
 </body>
 </html>
