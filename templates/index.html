@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clima por CEP</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="card">
+    <h1>🌦️ Clima por CEP</h1>
+
+    <form method="get" action="/">
+      <label for="cep">Digite um CEP</label>
+      <div class="linha">
+        <input id="cep" name="cep" value="{{ cep }}" placeholder="64000-040"
+               inputmode="numeric" maxlength="9" required autofocus>
+        <button type="submit">Buscar</button>
+      </div>
+    </form>
+
+    {% if endereco %}
+      <section class="resultado">
+        <h2>{{ endereco.cidade }} – {{ endereco.estado }}</h2>
+        <p>
+          {% if endereco.rua %}{{ endereco.rua }}<br>{% endif %}
+          {% if endereco.bairro %}{{ endereco.bairro }}<br>{% endif %}
+          CEP {{ endereco.cep }}
+        </p>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>
