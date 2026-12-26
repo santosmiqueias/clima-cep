@@ -22,9 +22,11 @@ Digite um **CEP** e veja a **previsão do tempo dos próximos 7 dias** para a ci
 <img src="docs/celular.png" alt="Versão para celular" width="300">
 
 ## 🔗 Como funciona
-
 ```
-CEP → BrasilAPI → cidade e estado → Open-Meteo Geocoding → latitude e longitude → Open-Meteo Forecast → previsão
+CEP
+ → BrasilAPI ............... cidade e estado
+ → Open-Meteo Geocoding .... latitude e longitude
+ → Open-Meteo Forecast ..... previsão de 7 dias
 ```
 
 Nenhuma das APIs precisa de chave de acesso.
