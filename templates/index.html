@@ -9,7 +9,6 @@
 <body>
   <main class="card">
     <h1>🌦️ Clima por CEP</h1>
-
     <form method="get" action="/">
       <label for="cep">Digite um CEP</label>
       <div class="linha">
@@ -31,7 +30,23 @@
         </p>
       </section>
     {% endif %}
-        {% if dias %}
+    {% if dias %}
+    {% set hoje = dias[0] %}
+      <section class="hoje" aria-label="Previsão de hoje">
+        <span class="hoje-emoji" aria-hidden="true">{{ hoje.emoji }}</span>
+        <div>
+          <p class="hoje-temp">{{ hoje.maxima }}°<span> / {{ hoje.minima }}°</span></p>
+          <p class="hoje-desc">Hoje · {{ hoje.descricao }}</p>
+        </div>
+      </section>
+      <section>
+        <h3>Gráfico da semana</h3>
+        <div class="grafico">
+          <canvas id="grafico" role="img"
+                  aria-label="Gráfico com as temperaturas máximas, mínimas e a chance de chuva dos próximos dias"></canvas>
+        </div>
+        <script id="dados-previsao" type="application/json">{{ dias|tojson }}</script>
+      </section>
       <section>
         <h3>Próximos {{ dias|length }} dias</h3>
         <ul class="dias">
@@ -50,11 +65,14 @@
         </ul>
       </section>
     {% endif %}
-
     <footer>
       Dados: <a href="https://brasilapi.com.br">BrasilAPI</a> e
       <a href="https://open-meteo.com">Open-Meteo</a>
     </footer>
   </main>
+  {% if dias %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='grafico.js') }}"></script>
+  {% endif %}
 </body>
 </html>
