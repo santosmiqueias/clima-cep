@@ -19,6 +19,10 @@
       </div>
     </form>
 
+    {% if erro %}
+    <p class="erro" role="alert"> {{ erro }} </p>
+    {% endif %}
+    
     {% if endereco %}
       <section class="resultado">
         <h2>{{ endereco.cidade }} – {{ endereco.estado }}</h2>
