@@ -3,6 +3,8 @@ from datetime import date
 
 import requests
 
+from cache import Cache
+
 USER_AGENT = "clima-cep/0.1 (projeto de estudo)"
 URL_CEP = "https://brasilapi.com.br/api/cep/v1/{cep}"
 URL_GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
@@ -44,6 +46,13 @@ TEMPO = {
 
 DIAS_DA_SEMANA = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
 
+UM_MINUTO = 60
+UMA_HORA = 60 * UM_MINUTO
+UM_DIA = UMA_HORA
+
+cache_cep = Cache(validade=UM_DIA)
+cache_coordenadas = Cache(validade=7 * UM_DIA)
+cache_previsao = Cache(validade=30 * UM_MINUTO)
 
 class ErroCep(Exception):
     status = 500
@@ -98,6 +107,10 @@ def buscar_cep(texto):
     if len(cep) != 8:
         raise CepInvalido("Digite os 8 números do CEP.")
 
+    guardado = cache_cep.pegar(cep)
+    if guardado:
+        return guardado
+
     resposta = chamar_api(URL_CEP.format(cep=cep))
 
     if resposta.status_code == 404:
@@ -111,7 +124,7 @@ def buscar_cep(texto):
 
     try:
         dados = resposta.json()
-        return {
+        endereco = {
             "cep": dados["cep"],
             "estado": dados["state"],
             "cidade": dados["city"],
@@ -123,11 +136,18 @@ def buscar_cep(texto):
             "O serviço de CEP respondeu algo inesperado."
         ) from erro
 
+    cache_cep.guardar(cep, endereco)
+    return endereco
 
 def buscar_coordenadas(cidade, estado):
+    chave = (cidade, estado)
+    guardado = cache_coordenadas.pegar(chave)
+    if guardado:
+        return guardado
+
     resposta = chamar_api(
         URL_GEOCODING,
-        {"name": cidade, "count": 10, "language": "pt", "countryCode": "BR"},
+        {"name": cidade, "count": 10, "language": "pt", "countryCode": "BR"}
     )
     if resposta.status_code != 200:
         raise ServicoIndisponivel("O serviço de mapas está com problemas.")
@@ -140,12 +160,19 @@ def buscar_coordenadas(cidade, estado):
     nome_do_estado = sem_acento(ESTADOS.get(estado, ""))
     for lugar in resultados:
         if sem_acento(lugar.get("admin1", "")) == nome_do_estado:
-            return lugar["latitude"], lugar["longitude"]
+            coordenadas = (lugar["latitude"], lugar["longitude"])
+            cache_coordenadas.guardar(chave, coordenadas)
+            return coordenadas
 
     raise CidadeNaoEncontrada(f"Não encontramos a previsão para {cidade} – {estado}.")
-
+    
 
 def buscar_previsao(latitude, longitude):
+    chave = (latitude, longitude)
+    guardado = cache_previsao.pegar(chave)
+    if guardado:
+        return guardado
+
     resposta = chamar_api(
         URL_PREVISAO,
         {
@@ -178,8 +205,10 @@ def buscar_previsao(latitude, longitude):
                 "minima": round(minima),
                 "chuva": chuva,
             })
-        return dias
     except (ValueError, KeyError, TypeError) as erro:
         raise ServicoIndisponivel(
             "O serviço de previsão respondeu algo inesperado."
         ) from erro
+
+    cache_previsao.guardar(chave, dias)
+    return dias

@@ -71,3 +71,24 @@ def test_html_da_api_e_escapado(falso_get, client):
 
     assert "<script>alert(1)</script>" not in resposta.text
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in resposta.text
+
+
+@mock.patch("servicos.requests.get", side_effect=apis_funcionando)
+def test_segunda_busca_usa_o_cache(falso_get, client):
+    client.get("/?cep=64000-040")
+    assert falso_get.call_count == 3
+
+    resposta = client.get("/?cep=64000040")
+
+    assert resposta.status_code == 200
+    assert "Teresina – PI" in resposta.text
+    assert falso_get.call_count == 3
+
+
+@mock.patch("servicos.requests.get")
+def test_erro_nao_fica_no_cache(falso_get, client):
+    falso_get.side_effect = requests.ConnectionError
+    assert client.get("/?cep=64000-040").status_code == 503
+
+    falso_get.side_effect = apis_funcionando
+    assert client.get("/?cep=64000-040").status_code == 200
