@@ -1,0 +1,15 @@
+# Ambiente virtual (cada um cria o seu com "python3 -m venv .venv")
+.venv/
+
+# Arquivos compilados que o Python gera sozinho
+__pycache__/
+*.pyc
+
+# Configurações locais e segredos
+.env
+
+# Cache dos testes (etapa 6)
+.pytest_cache/
+
+# Lixo do macOs
+.DS_Store
